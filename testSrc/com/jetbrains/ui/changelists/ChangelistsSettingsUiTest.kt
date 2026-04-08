@@ -13,23 +13,7 @@ import kotlin.time.Duration.Companion.minutes
 
 class ChangelistsSettingsUiTest {
 
-  /**
-   * Aligné sur les exemples `intellij-ide-starter` : import → `waitForIndicators` → `openSettingsDialog()` →
-   * `settingsDialog` (JDialog « Settings », arbre « Settings categories »).
-   * On n’utilise pas `waitForIndicatorsAndEnsureFocused` : `ensureFocused`/`toFront` appellent un `SmoothRobot.click` dont
-   * la signature côté IDE peut ne pas correspondre au `driver-sdk` quand le binaire IC résolu (releases) n’est pas la même base que les jars du starter.
-   * Éviter `skipIndicesInitialization` / `allowSkippingFullScanning` : le panneau Settings peut rester vide pour le driver.
-   *
-   * **JDK / Gradle** : le dépôt importé utilise le wrapper **Gradle 7.3.3**, incompatible avec un JDK **21** pour
-   * *exécuter* Gradle — la sync reste alors bloquée et `waitForIndicators` time-out. On évite `setupSdk()` (plafond ~3 min)
-   * et on fixe `org.gradle.java.home` vers un **JDK 17** : env **`JAVA_GRADLE_SYNC_HOME`**, sinon `/opt/java17-for-gradle`
-   * (chemin optionnel Linux), sinon détection **macOS** (`/usr/libexec/java_home -v 17`), sinon chemins Linux usuels — sinon exception explicite.
-   * Le dépôt **gradle-simple** n’a pas de `settings.gradle` : sans nom de projet explicite, la sync Gradle IC peut
-   * journaliser `Missing ExternalProject for :` ; on ajoute donc un `settings.gradle` minimal **après** le clean Git.
-   *
-   * **RAM / JCEF** : JCEF (aperçu Markdown de `README.md`) fait exploser la mémoire → **SIGKILL 137**. On supprime
-   * `README.md` dans la copie de projet et `ide.browser.jcef.enabled=false` : le scénario Settings / VCS est **Swing** uniquement.
-   */
+  /** Tâche #1 : projet public [jitpack/gradle-simple], UI EN, puis Settings → VCS → Changelists (voir fixture). */
   @Test
   @Timeout(value = 45, unit = TimeUnit.MINUTES)
   fun createChangelistsAutomaticallyStaysCheckedUntilOk() {

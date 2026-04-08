@@ -14,9 +14,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
-/**
- * Préparation partagée : même fixture IC + [jitpack/gradle-simple] que le test UI Settings.
- */
+/** IC en release, import [jitpack/gradle-simple] : JDK 17 pour Gradle 7.3.3, `settings.gradle` minimal, sans JCEF/README. */
 fun prepareGradleSimpleImportedContext(): IDETestContext {
   val gradleJvmHome = resolveGradleSyncJvmHome()
   return Starter

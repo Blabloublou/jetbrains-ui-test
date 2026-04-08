@@ -18,16 +18,7 @@ kotlin {
   }
 }
 
-sourceSets {
-  test {
-    resources {
-      srcDir("resources")
-    }
-  }
-}
-
 dependencies {
-  // IDE Starter / Driver stack
   testImplementation("com.jetbrains.intellij.tools:ide-starter-squashed:LATEST-EAP-SNAPSHOT")
   testImplementation("com.jetbrains.intellij.tools:ide-starter-junit5:LATEST-EAP-SNAPSHOT")
   testImplementation("com.jetbrains.intellij.tools:ide-metrics-collector-starter:LATEST-EAP-SNAPSHOT")
@@ -41,7 +32,6 @@ dependencies {
 }
 
 tasks.test {
-  // Enable JUnit 5 platform so JUnit Jupiter tests are discovered and executed
   useJUnitPlatform()
 
   testLogging {
