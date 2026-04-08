@@ -1,0 +1,7 @@
+.idea
+.cursor
+.kotlin
+.gradle/
+build/
+out/
+*.iml
