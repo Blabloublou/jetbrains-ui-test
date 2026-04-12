@@ -21,15 +21,15 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Install Xvfb and minimal X11 libs (headless UI)
+      - name: Install Xvfb and minimal X11 libs
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb libxtst6 libxrender1 libxext6 libxi6
 
-      - name: Compile test sources (fail fast)
+      - name: Compile test sources
         run: ./gradlew --no-daemon compileTestKotlin
 
-      - name: Run UI tests (IntelliJ Community only on CI)
+      - name: Run UI tests
         env:
           _JAVA_AWT_WM_NONREPARENTING: "1"
         run: xvfb-run -a ./gradlew --no-daemon test -PchangelistsIde=IC
