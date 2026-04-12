@@ -1,7 +1,9 @@
 .idea
-.cursor
 .kotlin
 .gradle/
 build/
 out/
 *.iml
+
+allure-results/
+allure-report/

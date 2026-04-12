@@ -21,11 +21,15 @@ kotlin {
 dependencies {
   testImplementation("com.jetbrains.intellij.tools:ide-starter-squashed:LATEST-EAP-SNAPSHOT")
   testImplementation("com.jetbrains.intellij.tools:ide-starter-junit5:LATEST-EAP-SNAPSHOT")
+  testImplementation("com.jetbrains.intellij.tools:ide-metrics-collector:LATEST-EAP-SNAPSHOT")
   testImplementation("com.jetbrains.intellij.tools:ide-metrics-collector-starter:LATEST-EAP-SNAPSHOT")
+  testImplementation("com.jetbrains.intellij.tools:ide-performance-testing-commands:LATEST-EAP-SNAPSHOT")
   testImplementation("com.jetbrains.intellij.tools:ide-starter-driver:LATEST-EAP-SNAPSHOT")
+  testImplementation("com.jetbrains.intellij.driver:driver-client:LATEST-EAP-SNAPSHOT")
   testImplementation("com.jetbrains.intellij.driver:driver-sdk:LATEST-EAP-SNAPSHOT")
+  testImplementation("com.jetbrains.intellij.driver:driver-model:LATEST-EAP-SNAPSHOT")
 
-  val junitBom = platform("org.junit:junit-bom:5.13.4")
+  val junitBom = platform("org.junit:junit-bom:5.12.2")
   testImplementation(junitBom)
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -33,6 +37,11 @@ dependencies {
 
 tasks.test {
   useJUnitPlatform()
+
+  systemProperty(
+    "changelists.ide",
+    (findProperty("changelistsIde")?.toString() ?: "").trim(),
+  )
 
   testLogging {
     events("passed", "skipped", "failed", "standardOut", "standardError")

@@ -1,51 +1,41 @@
-# jetbrains-ui-test
+# Changelists settings — UI test (IDE Starter + Driver)
 
-Test fonctionnel avec [intellij.tools.ide.starter](https://github.com/JetBrains/intellij-community/blob/master/tools/intellij.tools.ide.starter/README.md) et le [dépôt d’exemples](https://github.com/JetBrains/intellij-ide-starter/tree/master/intellij.tools.ide.starter.examples).
+Automated UI scenario: open a **public** sample project in a JetBrains IDE, open **Settings → Version Control → Changelists**, enable **Create changelists automatically**, assert it stays checked, apply **OK**, then reopen settings and assert **persistence**.
 
-## Tâche couverte (100 %)
+Default configuration exercises **IntelliJ IDEA Community** and **PyCharm** (parameterized test). Use `-PchangelistsIde=…` to run a single IDE (see below).
 
-Le test `ChangelistsSettingsUiTest` :
+## Prerequisites
 
-1. Lance **IntelliJ IDEA Community** (release) et ouvre le dépôt public **[jitpack/gradle-simple](https://github.com/jitpack/gradle-simple)** (branche `master`, commit `abbeb794eb3ae7d9926f5bd7de58477abcbaa906`).
-2. Ouvre **Settings** → **Version Control** → **Changelists**.
-3. Coche **Create changelists automatically** et vérifie qu’elle **reste cochée**.
-4. Clique **OK**.
+- **JDK 21** — resolved via Gradle’s JVM toolchain ([Foojay](https://github.com/gradle/foojay-toolchains) resolver in `settings.gradle.kts` if needed).
+- **Display** — a normal desktop session is enough. On **Linux without a physical display** (e.g. CI), use a virtual framebuffer (**Xvfb**); the GitHub workflow uses `xvfb-run` (see [CI](#ci-github-actions)).
 
-L’IDE est forcé en **anglais** (`en` / `US`) pour correspondre aux libellés du test.
-
-## Prérequis
-
-| Élément | Détail |
-| ------- | ------ |
-| **JDK 21** | Toolchain Gradle du projet (compilation + JVM qui lance JUnit). |
-| **JDK 17** | Le wrapper Gradle **7.3.3** du projet importé ne tourne pas sous JDK 21. Exporte `JAVA_GRADLE_SYNC_HOME` vers la racine d’un JDK 17, ou laisse la fixture détecter un JDK 17 (macOS : `/usr/libexec/java_home -v 17` ; Linux : chemins OpenJDK usuels ou `/opt/java17-for-gradle`). |
-| **Git**, **réseau** | Clone du projet de fixture ; premier run : téléchargement d’IC. |
-| **Linux sans display** | Préfixer avec `xvfb-run -a` (paquet `xvfb`). |
-
-## Commandes
+## Run
 
 ```bash
-./gradlew test --tests com.jetbrains.ui.changelists.ChangelistsSettingsUiTest
+./gradlew test
 ```
 
-Compilation des tests sans lancer l’IDE :
+Run one product only:
 
 ```bash
-./gradlew compileTestKotlin
+./gradlew test -PchangelistsIde=IC   # IntelliJ IDEA Community
+./gradlew test -PchangelistsIde=PY   # PyCharm
 ```
 
-Caches locaux : `build/`, `out/` (voir [`.gitignore`](.gitignore)).
+Gradle maps `-PchangelistsIde` to the `changelists.ide` system property used by the test (`build.gradle.kts`).
 
-## Build
+## Dependencies and EAP builds
 
-Aligné sur les [exemples officiels](https://github.com/JetBrains/intellij-ide-starter/blob/master/intellij.tools.ide.starter.examples/build.gradle.kts) : Kotlin **2.3.0**, toolchain **21**, dépôts Maven identiques, artefacts starter/driver en **`LATEST-EAP-SNAPSHOT`**, dépendances réduites au nécessaire. BOM JUnit **5.13.4** (version effective imposée par le graphe `ide-starter-driver` à la résolution).
+The project uses **`LATEST-EAP-SNAPSHOT`** for `ide-starter` and `driver` artifacts, in line with the [official examples](https://github.com/JetBrains/intellij-ide-starter/tree/master/intellij.tools.ide.starter.examples). If an **EAP IDE build has expired**, the **`EapLicenseHelper`** JUnit extension (see `src/test/resources/`) skips the test instead of failing the suite.
 
-## Branche « bonus »
+## CI (GitHub Actions)
 
-Le dépôt garde sur la branche locale **`bonus/mission-extras`** un instantané avec : README étendu, dossier `docs/`, `EapLicenseHelper` + ressources JUnit SPI, etc. Pour des ajouts hors consigne (doc, CI complète, helpers), partir de `main` et créer par exemple `bonus/<sujet>`.
+The workflow (`.github/workflows/ci.yml`) runs on **Ubuntu**: it installs **Xvfb** and executes **`xvfb-run ./gradlew test -PchangelistsIde=IC`** so the scenario is validated headlessly with **IntelliJ Community only** (shorter and lighter than downloading two IDEs on the runner). Run **`./gradlew test`** locally for **PyCharm** or **both** products.
 
-```bash
-git checkout bonus/mission-extras   # voir l’ancienne arborescence « riche »
-git checkout main
-git checkout -b bonus/mon-idee     # nouvelles idées depuis le socle minimal
-```
+## Project layout
+
+| Path | Purpose |
+|------|---------|
+| `testSrc/` | Kotlin tests and helpers |
+| `src/test/resources/` | JUnit 5 (`junit-platform.properties`, `META-INF/services/…` for extensions) |
+
