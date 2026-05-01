@@ -47,3 +47,13 @@ tasks.test {
     events("passed", "skipped", "failed", "standardOut", "standardError")
   }
 }
+
+tasks.register<Test>("testCommandCompletion") {
+  useJUnitPlatform {
+    includeTags("command-completion")
+  }
+
+  testLogging {
+    events("passed", "skipped", "failed", "standardOut", "standardError")
+  }
+}
