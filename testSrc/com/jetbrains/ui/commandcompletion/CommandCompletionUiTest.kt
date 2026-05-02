@@ -12,12 +12,12 @@ class CommandCompletionUiTest {
 
   @Test
   @Timeout(value = 45, unit = TimeUnit.MINUTES)
-  fun commandCompletionLookupAppearsForAllScenarios() {
+  fun javadocAiEscapeDuringGeneration_requiresMultipleUndosToRestoreBaseline() {
     val importQuietTimeout = 22.minutes
     val ideProcessTimeout = 38.minutes
     val testContext = prepareCommandCompletionIdeContext()
-    testContext.runCommandCompletionLookupScenarios(
-      scenarios = CommandCompletionScenario.scenarios(),
+    testContext.runCommandCompletionScenarios(
+      scenarios = CommandCompletionScenario.entries.toList(),
       importQuietTimeout = importQuietTimeout,
       ideProcessTimeout = ideProcessTimeout,
     )

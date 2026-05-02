@@ -4,7 +4,7 @@ import com.intellij.ide.starter.ide.IdeProductProvider
 import com.intellij.ide.starter.project.GitHubProject
 import com.intellij.ide.starter.project.TestCaseTemplate
 
-object CommandCompletionCases : TestCaseTemplate(IdeProductProvider.IC) {
+object CommandCompletionCases : TestCaseTemplate(IdeProductProvider.IU) {
 
   private const val PUBLIC_LAB_REPO = "Blabloublou/command-completion-lab"
 

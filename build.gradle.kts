@@ -1,6 +1,36 @@
+import java.io.File
+
 plugins {
   kotlin("jvm") version "2.3.0"
 }
+
+fun parseDotEnv(file: File): Map<String, String> {
+  if (!file.isFile) return emptyMap()
+  return buildMap {
+    file.useLines { lines ->
+      lines.forEach { line ->
+        val trimmed = line.trim()
+        when {
+          trimmed.isEmpty() || trimmed.startsWith("#") -> Unit
+          else -> {
+            val eq = trimmed.indexOf('=')
+            if (eq <= 0) return@forEach
+            val key = trimmed.substring(0, eq).trim()
+            if (key.isEmpty()) return@forEach
+            var value = trimmed.substring(eq + 1).trim()
+            val quoted =
+              (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
+                (value.startsWith('\'') && value.endsWith('\'') && value.length >= 2)
+            if (quoted) value = value.substring(1, value.length - 1)
+            put(key, value)
+          }
+        }
+      }
+    }
+  }
+}
+
+private val dotEnv: Map<String, String> by lazy { parseDotEnv(rootProject.projectDir.resolve(".env")) }
 
 repositories {
   mavenCentral()
@@ -35,6 +65,14 @@ dependencies {
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+tasks.withType<Test>().configureEach {
+  dotEnv.forEach { (key, value) ->
+    if (System.getenv(key).isNullOrEmpty()) {
+      environment(key, value)
+    }
+  }
+}
+
 tasks.test {
   useJUnitPlatform()
 
@@ -52,6 +90,7 @@ tasks.register<Test>("testCommandCompletion") {
   useJUnitPlatform {
     includeTags("command-completion")
   }
+  outputs.upToDateWhen { false }
 
   testLogging {
     events("passed", "skipped", "failed", "standardOut", "standardError")
