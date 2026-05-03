@@ -4,26 +4,21 @@ Automated harness for **IntelliJ IDEA Ultimate**: clones **[Command-Completion-L
 
 - **Automated (CC-BUG01):** `..` on `invokeForDocumentationStress` → **Write Javadoc** → **Escape** while generating → wait for a stable document → **Undo** until the buffer matches the snapshot taken *before* `..`. The test **passes only if at least two undos** were needed (fragmentation / messy undo stack). If the IDE is fixed so a single undo suffices, this test **fails** (expected for a regression guard). [Command completion](https://www.jetbrains.com/help/idea/command-completion.html).
 
-**CC-BUG01** needs **AI / Write Javadoc** (or equivalent) available in the product under test; without it the step after the lookup may not apply. Other lab rows (e.g. **CC-L01** in the matrix) are **manual** unless you add matching enum entries and driver steps.
-
-Full mapping: [docs/command-completion-lab-matrix.md](docs/command-completion-lab-matrix.md).
-
-**Challenge / exploratory testing (Task #1):** manual-first — see [docs/command-completion-manual-exploration-guide.md](docs/command-completion-manual-exploration-guide.md). Submission framing: [docs/command-completion-submission-notes.md](docs/command-completion-submission-notes.md).
-
 ## Prerequisites
 
 - **JDK 21** for Gradle; lab targets **Java 23** (IDE language level / Maven import).
 - **Network** for first-time IDE + lab fetch.
 - **Display** (or **Xvfb** on Linux CI — see `.github/workflows/command-completion.yml`).
 - **`LICENSE_KEY`**: required for unattended **Ultimate** runs (Starter calls `setLicense` when set). Use a GitHub Actions secret on CI; locally, put it in **`.env`** at the repo root (gitignored) or export it in your shell — never commit keys.
-- **AI Assistant / ML LLM**: `prepareCommandCompletionIdeContext()` calls **`doNotDisablePaidPluginsOnStartup()`**, allows third-party plugins, **`enablePlugins`** for `com.intellij.ml.llm` (and bundled alias), and **`installPluginFromPluginManager`** if the plugin is not present — **Write Javadoc** in CC-BUG01 still needs a working JetBrains AI / subscription where applicable.
+- **AI Assistant**: `prepareCommandCompletionIdeContext()` calls **`doNotDisablePaidPluginsOnStartup()`**, allows third-party plugins, **`enablePlugins`** for `com.intellij.ml.llm` (and bundled alias), and **`installPluginFromPluginManager`** if the plugin is not present. 
+— **Write Javadoc** in CC-BUG01 still needs a working JetBrains AI / subscription where applicable.
 
 ## Run
 
 Optional **`.env`** at the repo root (template: [`.env.example`](.env.example)):
 
 ```bash
-# .env (gitignored)
+# .env
 LICENSE_KEY=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
 
@@ -52,7 +47,7 @@ If a variable is **already set in the environment** when you start Gradle, that 
 
 ## CI
 
-- **Command completion**: `.github/workflows/command-completion.yml` → `xvfb-run ./gradlew testCommandCompletion`. Configure GitHub Actions repository secret **`LICENSE_KEY`** (Ultimate).
+GitHub Actions repository secret **`LICENSE_KEY`** (Ultimate).
 - **Changelists**: `.github/workflows/ci.yml` → `xvfb-run ./gradlew test -PchangelistsIde=IC`.
 
 ---
@@ -65,5 +60,3 @@ If a variable is **already set in the environment** when you start Gradle, that 
 ./gradlew test -PchangelistsIde=IC
 ./gradlew test -PchangelistsIde=PY
 ```
-
-Shared: **`testSrc/`**, **`src/test/resources/`**.
